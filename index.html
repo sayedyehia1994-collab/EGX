@@ -1,418 +1,142 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ماسح البورصة المصرية</title>
-
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://s3.tradingview.com/tv.js"></script>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>شارت TradingView</title>
 <style>
-:root{
-  --bg:#0b1020;
-  --card:#131a30;
-  --card2:#1b2440;
-  --border:#263357;
-  --text:#e8eefc;
-  --muted:#94a3c4;
-  --blue:#3b82f6;
-  --green:#10b981;
-  --red:#ef4444;
-  --yellow:#f59e0b
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  padding:14px;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Cairo,Arial,sans-serif
-}
-.container{max-width:1250px;margin:auto;display:grid;gap:16px}
-.card,header{
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:16px
-}
-header{
-  background:linear-gradient(135deg,#131a30,#1a264a);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  flex-wrap:wrap
-}
-h1{font-size:1.35rem;margin:0;color:#fff}
-h2{font-size:1rem;margin:0 0 14px;color:#fff}
-p{margin:5px 0;color:var(--muted);font-size:.8rem}
-.badge,.tag{
-  display:inline-block;
-  border-radius:999px;
-  padding:4px 11px;
-  font-size:.75rem;
-  font-weight:bold
-}
-.badge{color:#93c5fd;background:#15305e;border:1px solid #315b9c}
-.tag-up{color:#34d399;background:#103e35}
-.tag-down{color:#f87171;background:#4a1e28}
-.tag-side{color:#fbbf24;background:#493817}
-.buttons,.filters{display:flex;gap:9px;flex-wrap:wrap}
-button,select,input{
-  font:inherit;
-  border-radius:9px;
-  border:1px solid var(--border);
-  padding:8px 10px
-}
-button{
-  cursor:pointer;
-  background:var(--card2);
-  color:var(--text)
-}
-button:hover{background:#2a3964}
-.primary{background:var(--blue);border-color:var(--blue);color:white}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-.field label{display:block;color:var(--muted);font-size:.75rem;margin-bottom:4px}
-input,select{width:100%;background:var(--bg);color:var(--text)}
-.chart{height:430px;border:1px solid var(--border);border-radius:10px;background:#0d1117}
-.table-wrap{overflow-x:auto}
-table{width:100%;min-width:1250px;border-collapse:collapse;font-size:.82rem}
-th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
-th{background:var(--card2);color:var(--muted);cursor:pointer}
-tr{cursor:pointer}
-tr:hover,tr.active{background:#182b51}
-.pos{color:var(--green);font-weight:bold}
-.neg{color:var(--red);font-weight:bold}
-small{color:var(--muted)}
-.note{font-size:.75rem;color:var(--muted);margin-top:10px}
+:root{--bg:#0b0f14;--card:#151d26;--line:#20303f;--tx:#e8eef5;--dim:#8ea1b4;--sel:#1fc98a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+  height:100dvh;overflow:hidden;-webkit-text-size-adjust:100%}
+header{flex:0 0 auto;padding:8px 10px 4px;border-bottom:1px solid var(--line)}
+.t{font-size:11.5px;font-weight:800;color:var(--dim);margin:0 0 6px;letter-spacing:.2px}
+.row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;font-weight:700;color:var(--dim);background:var(--card);
+  border:1px solid var(--line);border-radius:99px;padding:7px 12px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--sel);border-color:var(--sel);color:#04120c}
+.note{display:none;margin:0;padding:0 2px 6px;font-size:11px;line-height:1.4;color:#f2b32c}
+.chip .k{font-size:10px;opacity:.7;direction:ltr;display:inline-block}
+main{position:relative}
+#tv{position:relative;width:100%;height:calc(100dvh - 110px)}
+#fail{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:12px;
+  padding:28px;text-align:center;font-size:14px;line-height:1.6;color:var(--dim)}
+#fail a{color:var(--sel);font-weight:700;text-decoration:none;font-size:15px}
+#fail.on{display:flex}
 </style>
 </head>
-
 <body>
-<div class="container">
-
 <header>
-  <div>
-    <h1>📈 ماسح البورصة المصرية EGX</h1>
-    <p>فلاتر فنية متقدمة ومؤشرات تداول استرشادية</p>
-  </div>
-  <span class="badge">TradingView</span>
+  <p class="t">شارت TradingView · البورصة المصرية والدهب والكريبتو</p>
+  <div class="row" id="symrow"></div>
+  <div class="row" id="tfrow"></div>
+  <p class="note" id="note"></p>
 </header>
-
-<section class="card">
-<h2>🔍 الفلاتر المتقدمة <span id="count" class="badge">0 سهم</span></h2>
-
-<div class="buttons">
-  <button class="primary" onclick="preset('all')">عرض الكل</button>
-  <button onclick="preset('momentum')">زخم صاعد</button>
-  <button onclick="preset('liquidity')">أعلى سيولة</button>
-  <button onclick="preset('rsi')">ارتداد RSI</button>
-  <button onclick="resetFilters()">مسح الفلاتر</button>
-  <button onclick="exportCSV()">تصدير CSV</button>
-</div>
-
-<br>
-
-<div class="filters">
-  <div class="field">
-    <label>البحث</label>
-    <input id="search" placeholder="COMI أو التجاري" oninput="render()">
+<main>
+  <div id="tv"></div>
+  <div id="fail">
+    <span>الشارت محتاج إنترنت عشان يفتح.</span>
+    <a id="faillink" href="#" target="_blank" rel="noopener">افتح على TradingView</a>
   </div>
-
-  <div class="field">
-    <label>أقل قيمة تداول مليون جنيه</label>
-    <input id="minValue" type="number" value="0" oninput="render()">
-  </div>
-
-  <div class="field">
-    <label>أقل RelVol</label>
-    <input id="minRelVol" type="number" step=".1" value="0" oninput="render()">
-  </div>
-
-  <div class="field">
-    <label>أقل RSI</label>
-    <input id="minRsi" type="number" value="0" oninput="render()">
-  </div>
-
-  <div class="field">
-    <label>أقصى RSI</label>
-    <input id="maxRsi" type="number" value="100" oninput="render()">
-  </div>
-
-  <div class="field">
-    <label>الاتجاه</label>
-    <select id="trend" onchange="render()">
-      <option value="all">الكل</option>
-      <option value="صاعد">صاعد</option>
-      <option value="عرضي">عرضي</option>
-      <option value="هابط">هابط</option>
-    </select>
-  </div>
-
-  <div class="field">
-    <label>MACD</label>
-    <select id="macdFilter" onchange="render()">
-      <option value="all">الكل</option>
-      <option value="bullish">إيجابي</option>
-      <option value="bearish">سلبي</option>
-    </select>
-  </div>
-
-  <div class="field">
-    <label>السعر مقابل EMA20</label>
-    <select id="emaFilter" onchange="render()">
-      <option value="all">الكل</option>
-      <option value="above">فوق EMA20</option>
-      <option value="below">تحت EMA20</option>
-    </select>
-  </div>
-
-  <div class="field">
-    <label>Bollinger Bands</label>
-    <select id="bbFilter" onchange="render()">
-      <option value="all">الكل</option>
-      <option value="upper">النطاق العلوي</option>
-      <option value="middle">منتصف النطاق</option>
-      <option value="lower">النطاق السفلي</option>
-    </select>
-  </div>
-
-  <div class="field">
-    <label>أقل ATR %</label>
-    <input id="minAtr" type="number" step=".1" value="0" oninput="render()">
-  </div>
-
-  <div class="field">
-    <label>الاختراق</label>
-    <select id="breakout" onchange="render()">
-      <option value="all">الكل</option>
-      <option value="yes">اختراق مؤكد</option>
-      <option value="no">بدون اختراق</option>
-    </select>
-  </div>
-</div>
-
-<p class="note">
-المؤشرات الحالية محسوبة من بيانات تجريبية ثابتة. لبيانات EGX اللحظية يجب ربط API مرخص يعيد OHLCV.
-</p>
-</section>
-
-<section class="card">
-<h2>📊 الشارت: <strong id="selected">EGX:COMI</strong></h2>
-<div id="chart" class="chart"></div>
-</section>
-
-<section class="card">
-<h2>📋 الأسهم المرشحة</h2>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th onclick="sortBy('symbol')">الرمز</th>
-<th onclick="sortBy('name')">الاسم</th>
-<th onclick="sortBy('price')">السعر</th>
-<th onclick="sortBy('change')">التغير %</th>
-<th onclick="sortBy('value')">السيولة</th>
-<th onclick="sortBy('relVol')">RelVol</th>
-<th onclick="sortBy('rsi')">RSI</th>
-<th onclick="sortBy('ema20')">EMA20</th>
-<th onclick="sortBy('sma50')">SMA50</th>
-<th onclick="sortBy('macd')">MACD</th>
-<th onclick="sortBy('atr')">ATR%</th>
-<th onclick="sortBy('bb')">Bollinger</th>
-<th>اختراق</th>
-<th>الاتجاه</th>
-</tr>
-</thead>
-<tbody id="tbody"></tbody>
-</table>
-</div>
-</section>
-
-</div>
-
+</main>
 <script>
-const stocks=[
-{symbol:"COMI",name:"البنك التجاري الدولي",price:82.5,change:2.15,value:185.4,relVol:1.65,rsi:59.2,trend:"صاعد"},
-{symbol:"TMGH",name:"طلعت مصطفى القابضة",price:58.4,change:3.1,value:210.2,relVol:1.92,rsi:63.5,trend:"صاعد"},
-{symbol:"SWDY",name:"السويدي إليكتريك",price:91.2,change:1.45,value:94.8,relVol:1.35,rsi:56.8,trend:"صاعد"},
-{symbol:"EAST",name:"الشرقية للدخان",price:32.8,change:.9,value:68.5,relVol:1.18,rsi:53.1,trend:"صاعد"},
-{symbol:"HRHO",name:"إي إف جي القابضة",price:24.6,change:2.8,value:112,relVol:1.75,rsi:61.4,trend:"صاعد"},
-{symbol:"FWRY",name:"فوري لتكنولوجيا البنوك",price:8.75,change:4.15,value:132.6,relVol:2.25,rsi:66,trend:"صاعد"},
-{symbol:"ABUK",name:"أبوقير للأسمدة",price:61.3,change:-.65,value:74.2,relVol:.95,rsi:46.5,trend:"عرضي"},
-{symbol:"MFPC",name:"موبكو للأسمدة",price:42.1,change:1.1,value:88.9,relVol:1.28,rsi:52.4,trend:"صاعد"},
-{symbol:"ETEL",name:"المصرية للاتصالات",price:36.5,change:.4,value:52.1,relVol:.88,rsi:49,trend:"عرضي"},
-{symbol:"PHDC",name:"بالم هيلز للتعمير",price:6.45,change:2.55,value:96.4,relVol:1.84,rsi:58.7,trend:"صاعد"},
-{symbol:"MASR",name:"مدينة مصر للإسكان",price:4.32,change:3.35,value:108.7,relVol:2.05,rsi:64.2,trend:"صاعد"},
-{symbol:"EMFD",name:"إعمار مصر للتنمية",price:7.8,change:-1.1,value:44.5,relVol:.82,rsi:42.3,trend:"هابط"},
-{symbol:"ORAS",name:"أوراسكوم كونستراكشون",price:295,change:.75,value:38.2,relVol:1.1,rsi:55.6,trend:"صاعد"},
-{symbol:"AMOC",name:"أموك للزيوت المعدنية",price:8.15,change:-1.6,value:29.8,relVol:1.15,rsi:36.4,trend:"هابط"},
-{symbol:"ADIB",name:"مصرف أبوظبي الإسلامي",price:41.2,change:1.95,value:55.8,relVol:1.52,rsi:57.5,trend:"صاعد"},
-{symbol:"BTFH",name:"بلتون القابضة",price:2.98,change:3.8,value:145.3,relVol:2.15,rsi:62.8,trend:"صاعد"}
+const ASSETS=[
+  {id:'COMI', label:'التجاري الدولي', tv:'EGX:COMI'},
+  {id:'TMGH', label:'طلعت مصطفى',   tv:'EGX:TMGH'},
+  {id:'ETEL', label:'المصرية للاتصالات', tv:'EGX:ETEL'},
+  {id:'SWDY', label:'السويدي',       tv:'EGX:SWDY'},
+  {id:'HRHO', label:'هيرميس',        tv:'EGX:HRHO'},
+  {id:'FWRY', label:'فوري',          tv:'EGX:FWRY'},
+  {id:'GOLD', label:'الدهب',         tv:'TVC:GOLD'},
+  {id:'BTC',  label:'بيتكوين',       tv:'CRYPTO:BTCUSD'},
+  {id:'ETH',  label:'إيثريوم',       tv:'CRYPTO:ETHUSD'}
 ];
+const TFS=[{v:'1',l:'1د'},{v:'2',l:'2د'},{v:'3',l:'3د'},{v:'5',l:'5د'},{v:'10',l:'10د'},{v:'15',l:'15د'},{v:'30',l:'30د'},{v:'45',l:'45د'},{v:'60',l:'1س'},{v:'120',l:'2س'},{v:'180',l:'3س'},{v:'240',l:'4س'},{v:'D',l:'يوم'},{v:'W',l:'أسبوع'},{v:'M',l:'شهر'}];
+const state={asset:'COMI', tf:'15'};
+(function(){
+  const h=(location.hash||'').replace('#','');
+  if(!h) return;
+  const [a,t]=h.split('-');
+  if(ASSETS.some(x=>x.id===a)) state.asset=a;
+  if(TFS.some(x=>x.v===t)) state.tf=t;
+})();
 
-stocks.forEach(s=>{
-  s.ema20=+(s.price*(1-(s.change>=0?.012:.018))).toFixed(2);
-  s.sma50=+(s.price*(1-(s.trend==="صاعد"?.028:s.trend==="هابط"?-.022:.004))).toFixed(2);
-  s.macd=+(s.change*.18+(s.relVol-1)*.42).toFixed(2);
-  s.macdState=s.macd>=0?"bullish":"bearish";
-  s.atr=+(1.1+Math.abs(s.change)*.48+(s.relVol>1.5?.35:0)).toFixed(2);
-  s.bb=s.rsi<45?"lower":s.rsi>60?"upper":"middle";
-  s.breakout=s.change>=1.5&&s.relVol>=1.3&&s.trend==="صاعد";
+const symrow=document.getElementById('symrow'), tfrow=document.getElementById('tfrow');
+ASSETS.forEach(a=>{
+  const b=document.createElement('button');
+  b.className='chip'+(a.id===state.asset?' on':'');
+  b.dataset.id=a.id;
+  b.innerHTML='<span class="k">'+a.id+'</span>'+a.label;
+  b.onclick=()=>{state.asset=a.id;sync();mount();};
+  symrow.appendChild(b);
 });
-
-let selected="COMI";
-let sortKey="value";
-let ascending=false;
-let filtered=[...stocks];
-
-function render(){
-  const q=document.getElementById("search").value.trim().toLowerCase();
-  const minValue=+document.getElementById("minValue").value||0;
-  const minRelVol=+document.getElementById("minRelVol").value||0;
-  const minRsi=+document.getElementById("minRsi").value||0;
-  const maxRsi=+document.getElementById("maxRsi").value||100;
-  const trend=document.getElementById("trend").value;
-  const macd=document.getElementById("macdFilter").value;
-  const ema=document.getElementById("emaFilter").value;
-  const bb=document.getElementById("bbFilter").value;
-  const minAtr=+document.getElementById("minAtr").value||0;
-  const breakout=document.getElementById("breakout").value;
-
-  filtered=stocks.filter(s=>{
-    if(q&&!s.symbol.toLowerCase().includes(q)&&!s.name.includes(q))return false;
-    if(s.value<minValue||s.relVol<minRelVol)return false;
-    if(s.rsi<minRsi||s.rsi>maxRsi)return false;
-    if(trend!=="all"&&s.trend!==trend)return false;
-    if(macd!=="all"&&s.macdState!==macd)return false;
-    if(ema==="above"&&s.price<=s.ema20)return false;
-    if(ema==="below"&&s.price>=s.ema20)return false;
-    if(bb!=="all"&&s.bb!==bb)return false;
-    if(s.atr<minAtr)return false;
-    if(breakout==="yes"&&!s.breakout)return false;
-    if(breakout==="no"&&s.breakout)return false;
-    return true;
+TFS.forEach(t=>{
+  const b=document.createElement('button');
+  b.className='chip'+(t.v===state.tf?' on':'');
+  b.dataset.tf=t.v;
+  b.textContent=t.l;
+  b.onclick=()=>{state.tf=t.v;sync();mount();};
+  tfrow.appendChild(b);
+});
+function sync(){
+  symrow.querySelectorAll('.chip').forEach(c=>{
+    const on=c.dataset.id===state.asset; c.classList.toggle('on',on);
+    if(on) c.scrollIntoView({block:'nearest',inline:'center'});
   });
-
-  filtered.sort((a,b)=>{
-    const x=a[sortKey],y=b[sortKey];
-    return ascending?x-y:y-x;
+  tfrow.querySelectorAll('.chip').forEach(c=>{
+    const on=c.dataset.tf===state.tf; c.classList.toggle('on',on);
+    if(on) c.scrollIntoView({block:'nearest',inline:'center'});
   });
-
-  document.getElementById("count").textContent=filtered.length+" سهم";
-
-  document.getElementById("tbody").innerHTML=filtered.map(s=>{
-    const trendClass=s.trend==="صاعد"?"tag-up":s.trend==="هابط"?"tag-down":"tag-side";
-    const changeClass=s.change>=0?"pos":"neg";
-    return `
-    <tr class="${s.symbol===selected?"active":""}" onclick="selectStock('${s.symbol}')">
-      <td><b>${s.symbol}</b></td>
-      <td>${s.name}</td>
-      <td>${s.price.toFixed(2)}</td>
-      <td class="${changeClass}">${s.change>0?"+":""}${s.change.toFixed(2)}%</td>
-      <td>${s.value.toFixed(1)}</td>
-      <td>${s.relVol.toFixed(2)}x</td>
-      <td>${s.rsi.toFixed(1)}</td>
-      <td>${s.ema20.toFixed(2)}</td>
-      <td>${s.sma50.toFixed(2)}</td>
-      <td class="${s.macdState==="bullish"?"pos":"neg"}">${s.macd.toFixed(2)}</td>
-      <td>${s.atr.toFixed(2)}%</td>
-      <td>${s.bb==="upper"?"علوي":s.bb==="lower"?"سفلي":"منتصف"}</td>
-      <td><span class="tag ${s.breakout?"tag-up":"tag-side"}">${s.breakout?"نعم":"لا"}</span></td>
-      <td><span class="tag ${trendClass}">${s.trend}</span></td>
-    </tr>`;
-  }).join("");
+  try{ history.replaceState(null,'','#'+state.asset+'-'+state.tf); }catch(e){ location.hash=state.asset+'-'+state.tf; }
+  const FB={'2':'3','10':'15'}, note=document.getElementById('note');
+  if(FB[state.tf]){ note.textContent='الإطار ده مش متاح على TradingView، الشارت بيتفتح على '+FB[state.tf]+' دقايق.'; note.style.display='block'; }
+  else { note.style.display='none'; }
+  const a=ASSETS.find(x=>x.id===state.asset);
+  document.getElementById('faillink').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(a.tv);
 }
-
-function sortBy(key){
-  if(sortKey===key)ascending=!ascending;
-  else{sortKey=key;ascending=false}
-  render();
+function layout(){
+  const h=document.querySelector('header').offsetHeight;
+  const tv=document.getElementById('tv');
+  tv.style.height=Math.max(260, window.innerHeight-h)+'px';
 }
-
-function selectStock(symbol){
-  selected=symbol;
-  document.getElementById("selected").textContent="EGX:"+symbol;
-  document.getElementById("chart").innerHTML="";
-  if(typeof TradingView!=="undefined"){
-    new TradingView.widget({
-      autosize:true,
-      symbol:"EGX:"+symbol,
-      interval:"D",
-      timezone:"Africa/Cairo",
-      theme:"dark",
-      style:"1",
-      locale:"ar_AE",
-      enable_publishing:false,
-      hide_top_toolbar:false,
-      container_id:"chart"
-    });
-  }
-  render();
-}
-
-function resetFilters(){
-  document.querySelectorAll("input").forEach(x=>{
-    if(x.id==="maxRsi")x.value=100;
-    else x.value=x.type==="number"?0:"";
+let timer=null;
+function mount(){
+  layout();
+  const host=document.getElementById('tv');
+  const fail=document.getElementById('fail');
+  fail.classList.remove('on');
+  host.innerHTML='';
+  const wrap=document.createElement('div');
+  wrap.className='tradingview-widget-container';
+  wrap.style.height='100%';
+  const inner=document.createElement('div');
+  inner.className='tradingview-widget-container__widget';
+  inner.style.height='100%';
+  wrap.appendChild(inner);
+  const s=document.createElement('script');
+  s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  s.async=true;
+  s.type='text/javascript';
+  const a=ASSETS.find(x=>x.id===state.asset);
+  s.text=JSON.stringify({
+    autosize:true, symbol:a.tv, interval:state.tf, timezone:'Africa/Cairo',
+    theme:'dark', style:'1', locale:'ar_AE', allow_symbol_change:true,
+    hide_side_toolbar:true, withdateranges:false, details:false,
+    support_host:'https://www.tradingview.com'
   });
-  document.getElementById("trend").value="all";
-  document.getElementById("macdFilter").value="all";
-  document.getElementById("emaFilter").value="all";
-  document.getElementById("bbFilter").value="all";
-  document.getElementById("breakout").value="all";
-  render();
+  s.onerror=()=>fail.classList.add('on');
+  wrap.appendChild(s);
+  host.appendChild(wrap);
+  clearTimeout(timer);
+  timer=setTimeout(()=>{ if(!host.querySelector('iframe')) fail.classList.add('on'); },9000);
 }
-
-function preset(type){
-  resetFilters();
-
-  if(type==="momentum"){
-    document.getElementById("minValue").value=50;
-    document.getElementById("minRelVol").value=1.3;
-    document.getElementById("minRsi").value=50;
-    document.getElementById("maxRsi").value=70;
-    document.getElementById("trend").value="صاعد";
-    document.getElementById("macdFilter").value="bullish";
-    document.getElementById("emaFilter").value="above";
-  }
-
-  if(type==="liquidity"){
-    document.getElementById("minValue").value=90;
-    document.getElementById("minRelVol").value=1.2;
-  }
-
-  if(type==="rsi"){
-    document.getElementById("minValue").value=20;
-    document.getElementById("minRelVol").value=1;
-    document.getElementById("minRsi").value=30;
-    document.getElementById("maxRsi").value=50;
-  }
-
-  render();
-}
-
-function exportCSV(){
-  const header="Symbol,Name,Price,Change,Value,RelVol,RSI,EMA20,SMA50,MACD,ATR,Bollinger,Breakout,Trend";
-  const rows=filtered.map(s=>[
-    s.symbol,s.name,s.price,s.change,s.value,s.relVol,s.rsi,
-    s.ema20,s.sma50,s.macd,s.atr,s.bb,s.breakout?"Yes":"No",s.trend
-  ].join(","));
-
-  const blob=new Blob(["\ufeff"+[header,...rows].join("\n")],{
-    type:"text/csv;charset=utf-8"
-  });
-
-  const link=document.createElement("a");
-  link.href=URL.createObjectURL(blob);
-  link.download="egx-screener.csv";
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
-
-render();
-window.addEventListener("load",()=>selectStock("COMI"));
+sync(); mount();
+let rz;
+window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(mount,250);});
+window.addEventListener('orientationchange',()=>{clearTimeout(rz);rz=setTimeout(mount,400);});
 </script>
 </body>
 </html>

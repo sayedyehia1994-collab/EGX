@@ -1,530 +1,418 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ماسح البورصة المصرية - Pro (MCDX)</title>
-  <style>
-    :root {
-      --bg: #0b1120;
-      --card: #131c31;
-      --border: #1f2937;
-      --text: #e5e7eb;
-      --muted: #9ca3af;
-      --accent: #10b981;
-      --accent-soft: rgba(16, 185, 129, 0.14);
-      --pos: #34d399;
-      --neg: #f87171;
-      --warn: #fbbf24;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 14px;
-    }
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 14px 16px;
-      border-radius: 12px;
-    }
-    .header h1 {
-      margin: 0;
-      font-size: 1.2rem;
-    }
-    .badge {
-      background: var(--accent-soft);
-      color: var(--pos);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 12px 14px;
-      border-radius: 12px;
-    }
-    select, button, input {
-      background: #0b1120;
-      color: var(--text);
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
-    }
-    button {
-      cursor: pointer;
-      background: #1e293b;
-    }
-    button.active {
-      background: var(--accent);
-      color: #052e16;
-      font-weight: 700;
-      border-color: var(--accent);
-    }
-    .chart-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: 12px;
-    }
-    .pane-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
-    }
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.8rem;
-    }
-    .legend span::before {
-      content: "";
-      display: inline-block;
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      margin-left: 5px;
-      vertical-align: middle;
-    }
-    .leg-banker::before { background: #84afc9; }
-    .leg-hot::before { background: #10b981; }
-    .leg-hbma::before { background: #facc15; }
-    .leg-line::before { background: #3b82f6; }
-    canvas {
-      width: 100%;
-      display: block;
-      border-radius: 8px;
-      background: #070c17;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--card);
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-    }
-    th {
-      background: #0f172a;
-      color: #cbd5e1;
-      font-weight: 600;
-    }
-    tr:hover { background: rgba(255, 255, 255, 0.03); cursor: pointer; }
-    tr.selected { background: rgba(16, 185, 129, 0.12); }
-    .sig-on { color: var(--pos); font-weight: 700; }
-    .sig-off { color: var(--muted); }
-    .note { color: var(--muted); font-size: 0.82rem; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ماسح البورصة المصرية</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://s3.tradingview.com/tv.js"></script>
+
+<style>
+:root{
+  --bg:#0b1020;
+  --card:#131a30;
+  --card2:#1b2440;
+  --border:#263357;
+  --text:#e8eefc;
+  --muted:#94a3c4;
+  --blue:#3b82f6;
+  --green:#10b981;
+  --red:#ef4444;
+  --yellow:#f59e0b
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:14px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Cairo,Arial,sans-serif
+}
+.container{max-width:1250px;margin:auto;display:grid;gap:16px}
+.card,header{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px
+}
+header{
+  background:linear-gradient(135deg,#131a30,#1a264a);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap
+}
+h1{font-size:1.35rem;margin:0;color:#fff}
+h2{font-size:1rem;margin:0 0 14px;color:#fff}
+p{margin:5px 0;color:var(--muted);font-size:.8rem}
+.badge,.tag{
+  display:inline-block;
+  border-radius:999px;
+  padding:4px 11px;
+  font-size:.75rem;
+  font-weight:bold
+}
+.badge{color:#93c5fd;background:#15305e;border:1px solid #315b9c}
+.tag-up{color:#34d399;background:#103e35}
+.tag-down{color:#f87171;background:#4a1e28}
+.tag-side{color:#fbbf24;background:#493817}
+.buttons,.filters{display:flex;gap:9px;flex-wrap:wrap}
+button,select,input{
+  font:inherit;
+  border-radius:9px;
+  border:1px solid var(--border);
+  padding:8px 10px
+}
+button{
+  cursor:pointer;
+  background:var(--card2);
+  color:var(--text)
+}
+button:hover{background:#2a3964}
+.primary{background:var(--blue);border-color:var(--blue);color:white}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.field label{display:block;color:var(--muted);font-size:.75rem;margin-bottom:4px}
+input,select{width:100%;background:var(--bg);color:var(--text)}
+.chart{height:430px;border:1px solid var(--border);border-radius:10px;background:#0d1117}
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:1250px;border-collapse:collapse;font-size:.82rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--card2);color:var(--muted);cursor:pointer}
+tr{cursor:pointer}
+tr:hover,tr.active{background:#182b51}
+.pos{color:var(--green);font-weight:bold}
+.neg{color:var(--red);font-weight:bold}
+small{color:var(--muted)}
+.note{font-size:.75rem;color:var(--muted);margin-top:10px}
+</style>
 </head>
+
 <body>
-  <div class="container">
-    <div class="header">
-      <div>
-        <h1>ماسح البورصة المصرية (EGX) — Pro</h1>
-        <div class="note">مؤشر LOKEN BULLISH MCDX v2.2 مدمج أسفل الشارت الرئيسي مع فلاتر مباشرة</div>
-      </div>
-      <span class="badge">Sayed Yehia • MCDX Pane</span>
-    </div>
+<div class="container">
 
-    <div class="controls">
-      <label for="stockSelect">السهم:</label>
-      <select id="stockSelect"></select>
+<header>
+  <div>
+    <h1>📈 ماسح البورصة المصرية EGX</h1>
+    <p>فلاتر فنية متقدمة ومؤشرات تداول استرشادية</p>
+  </div>
+  <span class="badge">TradingView</span>
+</header>
 
-      <button id="filterAll" class="active" onclick="setFilter('all')">الكل</button>
-      <button id="filterBanker" onclick="setFilter('banker')">تجميع Banker ≥ 8.5</button>
-      <button id="filterEntry" onclick="setFilter('entry')">إشارة دخول / زخم</button>
+<section class="card">
+<h2>🔍 الفلاتر المتقدمة <span id="count" class="badge">0 سهم</span></h2>
 
-      <label for="searchInput">بحث:</label>
-      <input id="searchInput" type="text" placeholder="كود أو اسم السهم..." oninput="renderTable()" />
-    </div>
+<div class="buttons">
+  <button class="primary" onclick="preset('all')">عرض الكل</button>
+  <button onclick="preset('momentum')">زخم صاعد</button>
+  <button onclick="preset('liquidity')">أعلى سيولة</button>
+  <button onclick="preset('rsi')">ارتداد RSI</button>
+  <button onclick="resetFilters()">مسح الفلاتر</button>
+  <button onclick="exportCSV()">تصدير CSV</button>
+</div>
 
-    <div class="chart-wrap">
-      <canvas id="priceChart" height="320"></canvas>
+<br>
 
-      <div class="pane-header">
-        <div class="legend">
-          <span class="leg-banker">Banker (0–20)</span>
-          <span class="leg-hot">Hot Money</span>
-          <span class="leg-hbma">HBMA</span>
-          <span class="leg-line">خط التأكيد 8.5</span>
-        </div>
-        <div id="mcdxReadout">Banker: - | Hot: - | HBMA: -</div>
-      </div>
-      <canvas id="mcdxPane" height="175"></canvas>
-    </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th>الكود</th>
-          <th>السهم</th>
-          <th>الإغلاق</th>
-          <th>Banker</th>
-          <th>Hot Money</th>
-          <th>HBMA</th>
-          <th>الحالة</th>
-        </tr>
-      </thead>
-      <tbody id="screenerBody"></tbody>
-    </table>
+<div class="filters">
+  <div class="field">
+    <label>البحث</label>
+    <input id="search" placeholder="COMI أو التجاري" oninput="render()">
   </div>
 
-  <script>
-    // بيانات تجريبية (90 جلسة لكل سهم) لتشغيل السكنر والمؤشر فوراً
-    function generateBars(seed, basePrice, drift) {
-      let s = seed;
-      const rand = () => {
-        s = (s * 1664525 + 1013904223) % 4294967296;
-        return s / 4294967296;
-      };
-      const bars = [];
-      let price = basePrice;
-      for (let i = 0; i < 90; i++) {
-        const wave = Math.sin(i / 7 + seed) * 0.018;
-        const change = (rand() - 0.47) * 0.035 + drift + wave;
-        const open = price;
-        const close = Math.max(1, open * (1 + change));
-        const high = Math.max(open, close) * (1 + rand() * 0.015);
-        const low = Math.min(open, close) * (1 - rand() * 0.015);
-        const volume = Math.round(500000 + rand() * 2500000);
-        bars.push({ idx: i + 1, open, high, low, close, volume });
-        price = close;
-      }
-      return bars;
-    }
+  <div class="field">
+    <label>أقل قيمة تداول مليون جنيه</label>
+    <input id="minValue" type="number" value="0" oninput="render()">
+  </div>
 
-    const STOCKS = [
-      { code: "COMI", name: "البنك التجاري الدولي", bars: generateBars(11, 82, 0.004) },
-      { code: "TMGH", name: "طلعت مصطفى القابضة", bars: generateBars(23, 61, 0.005) },
-      { code: "HRHO", name: "إي إف چي القابضة", bars: generateBars(37, 22, 0.003) },
-      { code: "SWDY", name: "السويدي إليكتريك", bars: generateBars(49, 78, 0.002) },
-      { code: "ESRS", name: "حديد عز", bars: generateBars(61, 105, -0.001) },
-      { code: "FWRY", name: "فوري لتكنولوجيا البنوك", bars: generateBars(73, 9.4, 0.0045) }
-    ];
+  <div class="field">
+    <label>أقل RelVol</label>
+    <input id="minRelVol" type="number" step=".1" value="0" oninput="render()">
+  </div>
 
-    function calcRsi(closes, period = 14) {
-      const out = new Array(closes.length).fill(null);
-      if (closes.length <= period) return out;
-      let gains = 0, losses = 0;
-      for (let i = 1; i <= period; i++) {
-        const diff = closes[i] - closes[i - 1];
-        if (diff > 0) gains += diff; else losses -= diff;
-      }
-      let avgGain = gains / period;
-      let avgLoss = losses / period;
-      out[period] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
-      for (let i = period + 1; i < closes.length; i++) {
-        const diff = closes[i] - closes[i - 1];
-        const gain = diff > 0 ? diff : 0;
-        const loss = diff < 0 ? -diff : 0;
-        avgGain = (avgGain * (period - 1) + gain) / period;
-        avgLoss = (avgLoss * (period - 1) + loss) / period;
-        out[i] = avgLoss === 0 ? 100 : 100 - 100 / (1 + avgGain / avgLoss);
-      }
-      return out;
-    }
+  <div class="field">
+    <label>أقل RSI</label>
+    <input id="minRsi" type="number" value="0" oninput="render()">
+  </div>
 
-    function calcSma(arr, len) {
-      const out = new Array(arr.length).fill(null);
-      let sum = 0;
-      for (let i = 0; i < arr.length; i++) {
-        const v = arr[i] ?? 0;
-        sum += v;
-        if (i >= len) sum -= (arr[i - len] ?? 0);
-        if (i >= len - 1) out[i] = sum / len;
-      }
-      return out;
-    }
+  <div class="field">
+    <label>أقصى RSI</label>
+    <input id="maxRsi" type="number" value="100" oninput="render()">
+  </div>
 
-    function calcEma(arr, len) {
-      const out = new Array(arr.length).fill(null);
-      const k = 2 / (len + 1);
-      let prev = null;
-      for (let i = 0; i < arr.length; i++) {
-        const v = arr[i];
-        if (v == null) continue;
-        prev = prev == null ? v : v * k + prev * (1 - k);
-        out[i] = prev;
-      }
-      return out;
-    }
+  <div class="field">
+    <label>الاتجاه</label>
+    <select id="trend" onchange="render()">
+      <option value="all">الكل</option>
+      <option value="صاعد">صاعد</option>
+      <option value="عرضي">عرضي</option>
+      <option value="هابط">هابط</option>
+    </select>
+  </div>
 
-    function calcRma(arr, len) {
-      const out = new Array(arr.length).fill(null);
-      let prev = null;
-      for (let i = 0; i < arr.length; i++) {
-        const v = arr[i];
-        if (v == null) continue;
-        prev = prev == null ? v : (prev * (len - 1) + v) / len;
-        out[i] = prev;
-      }
-      return out;
-    }
+  <div class="field">
+    <label>MACD</label>
+    <select id="macdFilter" onchange="render()">
+      <option value="all">الكل</option>
+      <option value="bullish">إيجابي</option>
+      <option value="bearish">سلبي</option>
+    </select>
+  </div>
 
-    function calcMcdxSeries(bars) {
-      const closes = bars.map(b => b.close);
-      const rsiBankRaw = calcRsi(closes, 50);
-      const rsiHotRaw = calcRsi(closes, 40);
-      const clamp0_20 = x => x == null ? 0 : Math.max(0, Math.min(20, x));
+  <div class="field">
+    <label>السعر مقابل EMA20</label>
+    <select id="emaFilter" onchange="render()">
+      <option value="all">الكل</option>
+      <option value="above">فوق EMA20</option>
+      <option value="below">تحت EMA20</option>
+    </select>
+  </div>
 
-      const banker = rsiBankRaw.map(r => r == null ? 0 : clamp0_20(1.5 * (r - 50)));
-      const hot = rsiHotRaw.map(r => r == null ? 0 : clamp0_20(0.7 * (r - 30)));
+  <div class="field">
+    <label>Bollinger Bands</label>
+    <select id="bbFilter" onchange="render()">
+      <option value="all">الكل</option>
+      <option value="upper">النطاق العلوي</option>
+      <option value="middle">منتصف النطاق</option>
+      <option value="lower">النطاق السفلي</option>
+    </select>
+  </div>
 
-      const hotma2 = calcRma(hot, 2);
-      const hotma7 = calcRma(hot, 7);
-      const hotma31 = calcRma(hot, 31);
-      const hotMix = hot.map((_, i) => ((hotma2[i] ?? 0) * 34 + (hotma7[i] ?? 0) * 33 + (hotma31[i] ?? 0) * 33) / 100);
-      const hotma = calcEma(hotMix, 2);
-      const hotsig = calcRma(hotma, 2);
+  <div class="field">
+    <label>أقل ATR %</label>
+    <input id="minAtr" type="number" step=".1" value="0" oninput="render()">
+  </div>
 
-      const bankma2 = calcSma(banker, 2);
-      const bankma7 = calcEma(banker, 7);
-      const bankma31 = calcEma(banker, 31);
-      const bankMix = banker.map((_, i) => ((bankma2[i] ?? 0) * 70 + (bankma7[i] ?? 0) * 20 + (bankma31[i] ?? 0) * 10) / 100);
-      const bankma = calcSma(bankMix, 1);
-      const banksig = calcRma(bankma, 4);
+  <div class="field">
+    <label>الاختراق</label>
+    <select id="breakout" onchange="render()">
+      <option value="all">الكل</option>
+      <option value="yes">اختراق مؤكد</option>
+      <option value="no">بدون اختراق</option>
+    </select>
+  </div>
+</div>
 
-      const hbma = banker.map((_, i) =>
-        (hot[i] * 10 + (hotma[i] ?? 0) * 35 + (hotsig[i] ?? 0) * 15 + (bankma[i] ?? 0) * 35 + (banksig[i] ?? 0) * 5) / 100
-      );
+<p class="note">
+المؤشرات الحالية محسوبة من بيانات تجريبية ثابتة. لبيانات EGX اللحظية يجب ربط API مرخص يعيد OHLCV.
+</p>
+</section>
 
-      const last = bars.length - 1;
-      const bankerRising = (bankma[last] ?? 0) > (banksig[last] ?? 0);
-      const hotRising = (hotma[last] ?? 0) > (hotsig[last] ?? 0);
+<section class="card">
+<h2>📊 الشارت: <strong id="selected">EGX:COMI</strong></h2>
+<div id="chart" class="chart"></div>
+</section>
 
-      return {
-        banker,
-        hot,
-        hbma,
-        lastBanker: banker[last],
-        lastHot: hot[last],
-        lastHbma: hbma[last],
-        bankerSignal: banker[last] >= 8.5 && bankerRising,
-        entrySignal: (hot[last] >= 15 && banker[last] > 0) || (bankerRising && hotRising && banker[last] >= 5)
-      };
-    }
+<section class="card">
+<h2>📋 الأسهم المرشحة</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th onclick="sortBy('symbol')">الرمز</th>
+<th onclick="sortBy('name')">الاسم</th>
+<th onclick="sortBy('price')">السعر</th>
+<th onclick="sortBy('change')">التغير %</th>
+<th onclick="sortBy('value')">السيولة</th>
+<th onclick="sortBy('relVol')">RelVol</th>
+<th onclick="sortBy('rsi')">RSI</th>
+<th onclick="sortBy('ema20')">EMA20</th>
+<th onclick="sortBy('sma50')">SMA50</th>
+<th onclick="sortBy('macd')">MACD</th>
+<th onclick="sortBy('atr')">ATR%</th>
+<th onclick="sortBy('bb')">Bollinger</th>
+<th>اختراق</th>
+<th>الاتجاه</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+</section>
 
-    let currentFilter = "all";
-    let selectedCode = STOCKS[0].code;
+</div>
 
-    function setFilter(mode) {
-      currentFilter = mode;
-      document.getElementById("filterAll").classList.toggle("active", mode === "all");
-      document.getElementById("filterBanker").classList.toggle("active", mode === "banker");
-      document.getElementById("filterEntry").classList.toggle("active", mode === "entry");
-      renderTable();
-    }
+<script>
+const stocks=[
+{symbol:"COMI",name:"البنك التجاري الدولي",price:82.5,change:2.15,value:185.4,relVol:1.65,rsi:59.2,trend:"صاعد"},
+{symbol:"TMGH",name:"طلعت مصطفى القابضة",price:58.4,change:3.1,value:210.2,relVol:1.92,rsi:63.5,trend:"صاعد"},
+{symbol:"SWDY",name:"السويدي إليكتريك",price:91.2,change:1.45,value:94.8,relVol:1.35,rsi:56.8,trend:"صاعد"},
+{symbol:"EAST",name:"الشرقية للدخان",price:32.8,change:.9,value:68.5,relVol:1.18,rsi:53.1,trend:"صاعد"},
+{symbol:"HRHO",name:"إي إف جي القابضة",price:24.6,change:2.8,value:112,relVol:1.75,rsi:61.4,trend:"صاعد"},
+{symbol:"FWRY",name:"فوري لتكنولوجيا البنوك",price:8.75,change:4.15,value:132.6,relVol:2.25,rsi:66,trend:"صاعد"},
+{symbol:"ABUK",name:"أبوقير للأسمدة",price:61.3,change:-.65,value:74.2,relVol:.95,rsi:46.5,trend:"عرضي"},
+{symbol:"MFPC",name:"موبكو للأسمدة",price:42.1,change:1.1,value:88.9,relVol:1.28,rsi:52.4,trend:"صاعد"},
+{symbol:"ETEL",name:"المصرية للاتصالات",price:36.5,change:.4,value:52.1,relVol:.88,rsi:49,trend:"عرضي"},
+{symbol:"PHDC",name:"بالم هيلز للتعمير",price:6.45,change:2.55,value:96.4,relVol:1.84,rsi:58.7,trend:"صاعد"},
+{symbol:"MASR",name:"مدينة مصر للإسكان",price:4.32,change:3.35,value:108.7,relVol:2.05,rsi:64.2,trend:"صاعد"},
+{symbol:"EMFD",name:"إعمار مصر للتنمية",price:7.8,change:-1.1,value:44.5,relVol:.82,rsi:42.3,trend:"هابط"},
+{symbol:"ORAS",name:"أوراسكوم كونستراكشون",price:295,change:.75,value:38.2,relVol:1.1,rsi:55.6,trend:"صاعد"},
+{symbol:"AMOC",name:"أموك للزيوت المعدنية",price:8.15,change:-1.6,value:29.8,relVol:1.15,rsi:36.4,trend:"هابط"},
+{symbol:"ADIB",name:"مصرف أبوظبي الإسلامي",price:41.2,change:1.95,value:55.8,relVol:1.52,rsi:57.5,trend:"صاعد"},
+{symbol:"BTFH",name:"بلتون القابضة",price:2.98,change:3.8,value:145.3,relVol:2.15,rsi:62.8,trend:"صاعد"}
+];
 
-    function renderPriceChart(bars) {
-      const canvas = document.getElementById("priceChart");
-      const ctx = canvas.getContext("2d");
-      const dpr = window.devicePixelRatio || 1;
-      const width = canvas.clientWidth || 900;
-      const height = canvas.clientHeight || 320;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
+stocks.forEach(s=>{
+  s.ema20=+(s.price*(1-(s.change>=0?.012:.018))).toFixed(2);
+  s.sma50=+(s.price*(1-(s.trend==="صاعد"?.028:s.trend==="هابط"?-.022:.004))).toFixed(2);
+  s.macd=+(s.change*.18+(s.relVol-1)*.42).toFixed(2);
+  s.macdState=s.macd>=0?"bullish":"bearish";
+  s.atr=+(1.1+Math.abs(s.change)*.48+(s.relVol>1.5?.35:0)).toFixed(2);
+  s.bb=s.rsi<45?"lower":s.rsi>60?"upper":"middle";
+  s.breakout=s.change>=1.5&&s.relVol>=1.3&&s.trend==="صاعد";
+});
 
-      const padL = 12, padR = 54, padT = 16, padB = 22;
-      const plotW = width - padL - padR;
-      const plotH = height - padT - padB;
-      const minP = Math.min(...bars.map(b => b.low));
-      const maxP = Math.max(...bars.map(b => b.high));
-      const range = Math.max(0.01, maxP - minP);
-      const stepX = plotW / bars.length;
-      const yPrice = p => padT + plotH - ((p - minP) / range) * plotH;
+let selected="COMI";
+let sortKey="value";
+let ascending=false;
+let filtered=[...stocks];
 
-      const candleW = Math.max(2, stepX * 0.62);
-      bars.forEach((b, i) => {
-        const x = padL + i * stepX + stepX / 2;
-        const up = b.close >= b.open;
-        ctx.strokeStyle = up ? "#34d399" : "#f87171";
-        ctx.fillStyle = up ? "#34d399" : "#f87171";
-        ctx.beginPath();
-        ctx.moveTo(x, yPrice(b.high));
-        ctx.lineTo(x, yPrice(b.low));
-        ctx.stroke();
+function render(){
+  const q=document.getElementById("search").value.trim().toLowerCase();
+  const minValue=+document.getElementById("minValue").value||0;
+  const minRelVol=+document.getElementById("minRelVol").value||0;
+  const minRsi=+document.getElementById("minRsi").value||0;
+  const maxRsi=+document.getElementById("maxRsi").value||100;
+  const trend=document.getElementById("trend").value;
+  const macd=document.getElementById("macdFilter").value;
+  const ema=document.getElementById("emaFilter").value;
+  const bb=document.getElementById("bbFilter").value;
+  const minAtr=+document.getElementById("minAtr").value||0;
+  const breakout=document.getElementById("breakout").value;
 
-        const yTop = yPrice(Math.max(b.open, b.close));
-        const yBot = yPrice(Math.min(b.open, b.close));
-        ctx.fillRect(x - candleW / 2, yTop, candleW, Math.max(1.5, yBot - yTop));
-      });
+  filtered=stocks.filter(s=>{
+    if(q&&!s.symbol.toLowerCase().includes(q)&&!s.name.includes(q))return false;
+    if(s.value<minValue||s.relVol<minRelVol)return false;
+    if(s.rsi<minRsi||s.rsi>maxRsi)return false;
+    if(trend!=="all"&&s.trend!==trend)return false;
+    if(macd!=="all"&&s.macdState!==macd)return false;
+    if(ema==="above"&&s.price<=s.ema20)return false;
+    if(ema==="below"&&s.price>=s.ema20)return false;
+    if(bb!=="all"&&s.bb!==bb)return false;
+    if(s.atr<minAtr)return false;
+    if(breakout==="yes"&&!s.breakout)return false;
+    if(breakout==="no"&&s.breakout)return false;
+    return true;
+  });
 
-      ctx.fillStyle = "#9ca3af";
-      ctx.font = "11px sans-serif";
-      ctx.fillText(maxP.toFixed(2), width - padR + 6, padT + 10);
-      ctx.fillText(minP.toFixed(2), width - padR + 6, padT + plotH);
-    }
+  filtered.sort((a,b)=>{
+    const x=a[sortKey],y=b[sortKey];
+    return ascending?x-y:y-x;
+  });
 
-    function renderMcdxPane(bars, mcdx) {
-      const canvas = document.getElementById("mcdxPane");
-      const ctx = canvas.getContext("2d");
-      const dpr = window.devicePixelRatio || 1;
-      const width = canvas.clientWidth || 900;
-      const height = canvas.clientHeight || 175;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
+  document.getElementById("count").textContent=filtered.length+" سهم";
 
-      const padL = 12, padR = 54, padT = 10, padB = 18;
-      const plotW = width - padL - padR;
-      const plotH = height - padT - padB;
-      const stepX = plotW / bars.length;
-      const yVal = v => padT + plotH - (Math.max(0, Math.min(20, v)) / 20) * plotH;
+  document.getElementById("tbody").innerHTML=filtered.map(s=>{
+    const trendClass=s.trend==="صاعد"?"tag-up":s.trend==="هابط"?"tag-down":"tag-side";
+    const changeClass=s.change>=0?"pos":"neg";
+    return `
+    <tr class="${s.symbol===selected?"active":""}" onclick="selectStock('${s.symbol}')">
+      <td><b>${s.symbol}</b></td>
+      <td>${s.name}</td>
+      <td>${s.price.toFixed(2)}</td>
+      <td class="${changeClass}">${s.change>0?"+":""}${s.change.toFixed(2)}%</td>
+      <td>${s.value.toFixed(1)}</td>
+      <td>${s.relVol.toFixed(2)}x</td>
+      <td>${s.rsi.toFixed(1)}</td>
+      <td>${s.ema20.toFixed(2)}</td>
+      <td>${s.sma50.toFixed(2)}</td>
+      <td class="${s.macdState==="bullish"?"pos":"neg"}">${s.macd.toFixed(2)}</td>
+      <td>${s.atr.toFixed(2)}%</td>
+      <td>${s.bb==="upper"?"علوي":s.bb==="lower"?"سفلي":"منتصف"}</td>
+      <td><span class="tag ${s.breakout?"tag-up":"tag-side"}">${s.breakout?"نعم":"لا"}</span></td>
+      <td><span class="tag ${trendClass}">${s.trend}</span></td>
+    </tr>`;
+  }).join("");
+}
 
-      // خط التأكيد 8.5
-      const y85 = yVal(8.5);
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = "rgba(59, 130, 246, 0.7)";
-      ctx.beginPath();
-      ctx.moveTo(padL, y85);
-      ctx.lineTo(width - padR, y85);
-      ctx.stroke();
-      ctx.restore();
-      ctx.fillStyle = "#93c5fd";
-      ctx.font = "11px sans-serif";
-      ctx.fillText("8.5", width - padR + 6, y85 + 4);
+function sortBy(key){
+  if(sortKey===key)ascending=!ascending;
+  else{sortKey=key;ascending=false}
+  render();
+}
 
-      // أعمدة Banker
-      const barW = Math.max(2, stepX * 0.62);
-      mcdx.banker.forEach((val, i) => {
-        const x = padL + i * stepX + (stepX - barW) / 2;
-        const y = yVal(val);
-        ctx.fillStyle = val >= 8.5 ? "rgba(132, 175, 201, 0.8)" : "rgba(132, 175, 201, 0.35)";
-        ctx.fillRect(x, y, barW, padT + plotH - y);
-      });
+function selectStock(symbol){
+  selected=symbol;
+  document.getElementById("selected").textContent="EGX:"+symbol;
+  document.getElementById("chart").innerHTML="";
+  if(typeof TradingView!=="undefined"){
+    new TradingView.widget({
+      autosize:true,
+      symbol:"EGX:"+symbol,
+      interval:"D",
+      timezone:"Africa/Cairo",
+      theme:"dark",
+      style:"1",
+      locale:"ar_AE",
+      enable_publishing:false,
+      hide_top_toolbar:false,
+      container_id:"chart"
+    });
+  }
+  render();
+}
 
-      // منطقة Hot Money
-      ctx.beginPath();
-      mcdx.hot.forEach((val, i) => {
-        const x = padL + i * stepX + stepX / 2;
-        const y = yVal(val);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.lineTo(padL + (bars.length - 1) * stepX + stepX / 2, padT + plotH);
-      ctx.lineTo(padL + stepX / 2, padT + plotH);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(16, 185, 129, 0.16)";
-      ctx.fill();
+function resetFilters(){
+  document.querySelectorAll("input").forEach(x=>{
+    if(x.id==="maxRsi")x.value=100;
+    else x.value=x.type==="number"?0:"";
+  });
+  document.getElementById("trend").value="all";
+  document.getElementById("macdFilter").value="all";
+  document.getElementById("emaFilter").value="all";
+  document.getElementById("bbFilter").value="all";
+  document.getElementById("breakout").value="all";
+  render();
+}
 
-      // خط HBMA
-      ctx.beginPath();
-      mcdx.hbma.forEach((val, i) => {
-        const x = padL + i * stepX + stepX / 2;
-        const y = yVal(val ?? 0);
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      });
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
+function preset(type){
+  resetFilters();
 
-      document.getElementById("mcdxReadout").textContent =
-        `Banker: ${mcdx.lastBanker.toFixed(1)} | Hot: ${mcdx.lastHot.toFixed(1)} | HBMA: ${mcdx.lastHbma.toFixed(1)}`;
-    }
+  if(type==="momentum"){
+    document.getElementById("minValue").value=50;
+    document.getElementById("minRelVol").value=1.3;
+    document.getElementById("minRsi").value=50;
+    document.getElementById("maxRsi").value=70;
+    document.getElementById("trend").value="صاعد";
+    document.getElementById("macdFilter").value="bullish";
+    document.getElementById("emaFilter").value="above";
+  }
 
-    function selectStock(code) {
-      selectedCode = code;
-      document.getElementById("stockSelect").value = code;
-      const stock = STOCKS.find(s => s.code === code) || STOCKS[0];
-      const mcdx = calcMcdxSeries(stock.bars);
-      renderPriceChart(stock.bars);
-      renderMcdxPane(stock.bars, mcdx);
-      renderTable();
-    }
+  if(type==="liquidity"){
+    document.getElementById("minValue").value=90;
+    document.getElementById("minRelVol").value=1.2;
+  }
 
-    function renderTable() {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const tbody = document.getElementById("screenerBody");
-      tbody.innerHTML = "";
+  if(type==="rsi"){
+    document.getElementById("minValue").value=20;
+    document.getElementById("minRelVol").value=1;
+    document.getElementById("minRsi").value=30;
+    document.getElementById("maxRsi").value=50;
+  }
 
-      const rows = STOCKS.map(s => ({ stock: s, mcdx: calcMcdxSeries(s.bars) }))
-        .filter(({ stock, mcdx }) => {
-          const matchText = !q || stock.code.toLowerCase().includes(q) || stock.name.toLowerCase().includes(q);
-          if (!matchText) return false;
-          if (currentFilter === "banker") return mcdx.bankerSignal;
-          if (currentFilter === "entry") return mcdx.entrySignal;
-          return true;
-        });
+  render();
+}
 
-      rows.forEach(({ stock, mcdx }) => {
-        const lastClose = stock.bars[stock.bars.length - 1].close;
-        const tr = document.createElement("tr");
-        if (stock.code === selectedCode) tr.classList.add("selected");
-        tr.onclick = () => selectStock(stock.code);
+function exportCSV(){
+  const header="Symbol,Name,Price,Change,Value,RelVol,RSI,EMA20,SMA50,MACD,ATR,Bollinger,Breakout,Trend";
+  const rows=filtered.map(s=>[
+    s.symbol,s.name,s.price,s.change,s.value,s.relVol,s.rsi,
+    s.ema20,s.sma50,s.macd,s.atr,s.bb,s.breakout?"Yes":"No",s.trend
+  ].join(","));
 
-        const statusText = mcdx.bankerSignal
-          ? '<span class="sig-on">تجميع Banker</span>'
-          : mcdx.entrySignal
-          ? '<span class="sig-on">دخول / زخم</span>'
-          : '<span class="sig-off">محايد</span>';
+  const blob=new Blob(["\ufeff"+[header,...rows].join("\n")],{
+    type:"text/csv;charset=utf-8"
+  });
 
-        tr.innerHTML = `
-          <td><strong>${stock.code}</strong></td>
-          <td>${stock.name}</td>
-          <td>${lastClose.toFixed(2)}</td>
-          <td>${mcdx.lastBanker.toFixed(2)}</td>
-          <td>${mcdx.lastHot.toFixed(2)}</td>
-          <td>${mcdx.lastHbma.toFixed(2)}</td>
-          <td>${statusText}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(blob);
+  link.download="egx-screener.csv";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
 
-    function init() {
-      const sel = document.getElementById("stockSelect");
-      STOCKS.forEach(s => {
-        const opt = document.createElement("option");
-        opt.value = s.code;
-        opt.textContent = `${s.code} — ${s.name}`;
-        sel.appendChild(opt);
-      });
-      sel.onchange = e => selectStock(e.target.value);
-      selectStock(selectedCode);
-      window.addEventListener("resize", () => selectStock(selectedCode));
-    }
-
-    init();
-  </script>
+render();
+window.addEventListener("load",()=>selectStock("COMI"));
+</script>
 </body>
 </html>

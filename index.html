@@ -3,140 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0f14">
-<title>شارت TradingView</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>TradingView</title>
 <style>
-:root{--bg:#0b0f14;--card:#151d26;--line:#20303f;--tx:#e8eef5;--dim:#8ea1b4;--sel:#1fc98a}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--tx);font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
-  height:100dvh;overflow:hidden;-webkit-text-size-adjust:100%}
-header{flex:0 0 auto;padding:8px 10px 4px;border-bottom:1px solid var(--line)}
-.t{font-size:11.5px;font-weight:800;color:var(--dim);margin:0 0 6px;letter-spacing:.2px}
-.row{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
-.row::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;font-weight:700;color:var(--dim);background:var(--card);
-  border:1px solid var(--line);border-radius:99px;padding:7px 12px;white-space:nowrap;cursor:pointer}
-.chip.on{background:var(--sel);border-color:var(--sel);color:#04120c}
-.note{display:none;margin:0;padding:0 2px 6px;font-size:11px;line-height:1.4;color:#f2b32c}
-.chip .k{font-size:10px;opacity:.7;direction:ltr;display:inline-block}
-main{position:relative}
-#tv{position:relative;width:100%;height:calc(100dvh - 110px)}
-#fail{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:12px;
-  padding:28px;text-align:center;font-size:14px;line-height:1.6;color:var(--dim)}
-#fail a{color:var(--sel);font-weight:700;text-decoration:none;font-size:15px}
-#fail.on{display:flex}
+html,body{margin:0;padding:0;height:100%;background:#fff;overflow:hidden;
+  overscroll-behavior:none;-webkit-text-size-adjust:100%}
+#fit{position:fixed;inset:0;box-sizing:border-box;background:#fff;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tv{position:absolute;inset:0;background:#fff}
+.tradingview-widget-container,.tradingview-widget-container__widget{height:100%;width:100%}
+#edge{position:fixed;top:env(safe-area-inset-top,0px);left:0;height:39px;width:0;
+  background:#fff;border-bottom:1px solid #ebebeb;box-sizing:border-box;
+  z-index:9;pointer-events:none;display:none}
 </style>
 </head>
 <body>
-<header>
-  <p class="t">شارت TradingView · البورصة المصرية والدهب والكريبتو</p>
-  <div class="row" id="symrow"></div>
-  <div class="row" id="tfrow"></div>
-  <p class="note" id="note"></p>
-</header>
-<main>
-  <div id="tv"></div>
-  <div id="fail">
-    <span>الشارت محتاج إنترنت عشان يفتح.</span>
-    <a id="faillink" href="#" target="_blank" rel="noopener">افتح على TradingView</a>
+<div id="fit"><div id="tv">
+  <div class="tradingview-widget-container">
+    <div class="tradingview-widget-container__widget"></div>
+    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+    {"autosize":true,"symbol":"OANDA:XAUUSD","interval":"15","timezone":"Africa/Cairo",
+     "theme":"light","style":"1","locale":"ar_AE","allow_symbol_change":true,
+     "hide_side_toolbar":false,"hide_top_toolbar":false,"withdateranges":false,
+     "details":false,"save_image":false,"hide_legend":true,
+     "support_host":"https://www.tradingview.com"}
+    </script>
   </div>
-</main>
+</div></div>
+<div id="edge"></div>
 <script>
-const ASSETS=[
-  {id:'COMI', label:'التجاري الدولي', tv:'EGX:COMI'},
-  {id:'TMGH', label:'طلعت مصطفى',   tv:'EGX:TMGH'},
-  {id:'ETEL', label:'المصرية للاتصالات', tv:'EGX:ETEL'},
-  {id:'SWDY', label:'السويدي',       tv:'EGX:SWDY'},
-  {id:'HRHO', label:'هيرميس',        tv:'EGX:HRHO'},
-  {id:'FWRY', label:'فوري',          tv:'EGX:FWRY'},
-  {id:'GOLD', label:'الدهب',         tv:'TVC:GOLD'},
-  {id:'BTC',  label:'بيتكوين',       tv:'CRYPTO:BTCUSD'},
-  {id:'ETH',  label:'إيثريوم',       tv:'CRYPTO:ETHUSD'}
-];
-const TFS=[{v:'1',l:'1د'},{v:'2',l:'2د'},{v:'3',l:'3د'},{v:'5',l:'5د'},{v:'10',l:'10د'},{v:'15',l:'15د'},{v:'30',l:'30د'},{v:'45',l:'45د'},{v:'60',l:'1س'},{v:'120',l:'2س'},{v:'180',l:'3س'},{v:'240',l:'4س'},{v:'D',l:'يوم'},{v:'W',l:'أسبوع'},{v:'M',l:'شهر'}];
-const state={asset:'COMI', tf:'15'};
 (function(){
-  const h=(location.hash||'').replace('#','');
-  if(!h) return;
-  const [a,t]=h.split('-');
-  if(ASSETS.some(x=>x.id===a)) state.asset=a;
-  if(TFS.some(x=>x.v===t)) state.tf=t;
+  var edge=document.getElementById('edge');
+  function fix(){
+    var m=Math.max(0,Math.min(70,window.innerWidth-403));
+    edge.style.width=m+'px';
+    edge.style.display=m>0?'block':'none';
+  }
+  fix();
+  window.addEventListener('resize',fix);
+  window.addEventListener('orientationchange',function(){setTimeout(fix,120);});
 })();
-
-const symrow=document.getElementById('symrow'), tfrow=document.getElementById('tfrow');
-ASSETS.forEach(a=>{
-  const b=document.createElement('button');
-  b.className='chip'+(a.id===state.asset?' on':'');
-  b.dataset.id=a.id;
-  b.innerHTML='<span class="k">'+a.id+'</span>'+a.label;
-  b.onclick=()=>{state.asset=a.id;sync();mount();};
-  symrow.appendChild(b);
-});
-TFS.forEach(t=>{
-  const b=document.createElement('button');
-  b.className='chip'+(t.v===state.tf?' on':'');
-  b.dataset.tf=t.v;
-  b.textContent=t.l;
-  b.onclick=()=>{state.tf=t.v;sync();mount();};
-  tfrow.appendChild(b);
-});
-function sync(){
-  symrow.querySelectorAll('.chip').forEach(c=>{
-    const on=c.dataset.id===state.asset; c.classList.toggle('on',on);
-    if(on) c.scrollIntoView({block:'nearest',inline:'center'});
-  });
-  tfrow.querySelectorAll('.chip').forEach(c=>{
-    const on=c.dataset.tf===state.tf; c.classList.toggle('on',on);
-    if(on) c.scrollIntoView({block:'nearest',inline:'center'});
-  });
-  try{ history.replaceState(null,'','#'+state.asset+'-'+state.tf); }catch(e){ location.hash=state.asset+'-'+state.tf; }
-  const FB={'2':'3','10':'15'}, note=document.getElementById('note');
-  if(FB[state.tf]){ note.textContent='الإطار ده مش متاح على TradingView، الشارت بيتفتح على '+FB[state.tf]+' دقايق.'; note.style.display='block'; }
-  else { note.style.display='none'; }
-  const a=ASSETS.find(x=>x.id===state.asset);
-  document.getElementById('faillink').href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(a.tv);
-}
-function layout(){
-  const h=document.querySelector('header').offsetHeight;
-  const tv=document.getElementById('tv');
-  tv.style.height=Math.max(260, window.innerHeight-h)+'px';
-}
-let timer=null;
-function mount(){
-  layout();
-  const host=document.getElementById('tv');
-  const fail=document.getElementById('fail');
-  fail.classList.remove('on');
-  host.innerHTML='';
-  const wrap=document.createElement('div');
-  wrap.className='tradingview-widget-container';
-  wrap.style.height='100%';
-  const inner=document.createElement('div');
-  inner.className='tradingview-widget-container__widget';
-  inner.style.height='100%';
-  wrap.appendChild(inner);
-  const s=document.createElement('script');
-  s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-  s.async=true;
-  s.type='text/javascript';
-  const a=ASSETS.find(x=>x.id===state.asset);
-  s.text=JSON.stringify({
-    autosize:true, symbol:a.tv, interval:state.tf, timezone:'Africa/Cairo',
-    theme:'dark', style:'1', locale:'ar_AE', allow_symbol_change:true,
-    hide_side_toolbar:true, withdateranges:false, details:false,
-    support_host:'https://www.tradingview.com'
-  });
-  s.onerror=()=>fail.classList.add('on');
-  wrap.appendChild(s);
-  host.appendChild(wrap);
-  clearTimeout(timer);
-  timer=setTimeout(()=>{ if(!host.querySelector('iframe')) fail.classList.add('on'); },9000);
-}
-sync(); mount();
-let rz;
-window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(mount,250);});
-window.addEventListener('orientationchange',()=>{clearTimeout(rz);rz=setTimeout(mount,400);});
 </script>
 </body>
 </html>
